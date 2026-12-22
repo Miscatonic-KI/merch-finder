@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relic Hunter</title>
+<meta name="claude:search" content="Relic Hunter, ein Merch-Finder, baut aus dem Namen einer Band oder Firma passende Suchen nach Merch und Anlässen. Man hakt Cluster an, schließt Begriffe aus und öffnet die Treffer bei Google oder auf Marktplätzen. Dunkler, dezent gotischer Stil.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0c0e;--card:rgba(32,32,36,.6);--text:#e6e6e8;--dim:#a2a2a8;--line:#a9a9b0;--acc:#b3121f;--glow:0 0 12px rgba(225,20,38,.55);--glass:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 48%,rgba(0,0,0,.25));box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.45 "EB Garamond",Georgia,serif}
+main{max-width:32rem;margin:auto;padding:1.2rem 1rem 3rem}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:600}
+h1{text-align:center;margin:.3rem 0 1.2rem;font-size:1.9rem}
+h1:after{content:"";display:block;width:9rem;height:9px;margin:.5rem auto 0;border-top:1px solid var(--line);background:radial-gradient(circle at 50% 0,var(--acc) 6px,transparent 7px)}
+h2{font-size:1.05rem;margin:1.4rem 0 .5rem}
+.arch{border:1px solid var(--line);border-radius:9rem 9rem 4px 4px;padding:2.2rem 1rem 1rem;background:var(--card);text-align:center}
+input[type=text]{width:100%;font:inherit;padding:.55rem .7rem;margin-top:.5rem;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-start}
+.arch .chips{justify-content:center}
+label.c{border:1px solid var(--line);border-radius:3px;padding:.3rem .7rem;cursor:pointer}
+label.c input{position:absolute;opacity:0}
+label.c:has(:checked){background:var(--acc);border-color:var(--acc);color:#fff}
+label.c:focus-within,a:focus-visible,button:focus-visible{outline:2px solid var(--text)}
+button{font:inherit;cursor:pointer;background:none;color:var(--text);border:1px solid var(--line);border-radius:3px;padding:.35rem .7rem}
+button.go{width:100%;margin-top:1.2rem;background:var(--acc);color:#fff;font-family:Cinzel,serif;padding:.7rem}
+.x{border:0;color:var(--dim);padding:.2rem .4rem}
+.row{display:flex;gap:.4rem;align-items:flex-end}.row button{white-space:nowrap}
+#info{font-size:1rem;border-left:2px solid var(--acc);padding-left:.8rem;color:var(--dim)}
+.links a{display:block;margin:.4rem 0;padding:.55rem .8rem;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--text);text-decoration:none}
+small{color:var(--dim)}
+body{background:var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 28% at 15% 12%,rgba(130,130,140,.28),transparent 70%),radial-gradient(ellipse 55% 22% at 90% 30%,rgba(105,105,115,.3),transparent 70%),radial-gradient(ellipse 80% 30% at 35% 55%,rgba(85,85,95,.3),transparent 70%),radial-gradient(ellipse 60% 24% at 85% 78%,rgba(120,120,128,.22),transparent 70%),radial-gradient(ellipse 75% 26% at 10% 95%,rgba(95,95,105,.28),transparent 70%),radial-gradient(ellipse 40% 16% at 60% 8%,rgba(75,75,82,.35),transparent 70%),var(--bg)}
+h1{text-shadow:0 0 16px rgba(225,20,38,.75)}
+.arch{box-shadow:var(--glow),inset 0 0 24px rgba(225,20,38,.15)}
+button,label.c,.links a,button.go{background:var(--glass),rgba(60,60,66,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 8px rgba(0,0,0,.5)}
+label.c:has(:checked),button.go{background:var(--glass),rgba(179,18,31,.7);border-color:#ff5a64;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),var(--glow)}
+button:active,.links a:active,input[type=text]:focus{box-shadow:var(--glow)}
+.x{border:0;box-shadow:none;background:none}
+dialog{width:min(94vw,32rem);height:85vh;max-height:85vh;padding:.8rem;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:var(--glow)}
+dialog[open]{display:flex;flex-direction:column;gap:.5rem}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.top{display:flex;justify-content:space-between;align-items:center;font-family:Cinzel,serif}
+.tools{display:flex;flex-wrap:wrap;gap:.4rem}
+select,dialog input[type=text]{font:inherit;font-size:1rem;background:#1c1c20;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:.35rem;margin:0}
+#pins[aria-pressed=true]{border-color:#ff5a64;box-shadow:var(--glow)}
+#book{flex:1;min-height:0;overflow-y:auto}
+</style></head><body><main>
+<style>
+h1{text-shadow:none;font-size:2.2rem}
+h1 span{display:inline-block;color:transparent;-webkit-text-stroke:1px #c8c8ce;animation:candle 4.3s infinite ease-in-out}
+@keyframes candle{
+0%,100%{filter:drop-shadow(0 0 3px #ff1f35) drop-shadow(0 0 9px rgba(225,20,38,.8))}
+9%{filter:drop-shadow(0 0 2px #ff1f35) drop-shadow(0 0 4px rgba(225,20,38,.5))}
+17%{filter:drop-shadow(0 0 4px #ff1f35) drop-shadow(0 0 13px rgba(225,20,38,.95))}
+31%{filter:drop-shadow(0 0 3px #ff1f35) drop-shadow(0 0 7px rgba(225,20,38,.6))}
+38%{filter:drop-shadow(0 0 2px #ff1f35) drop-shadow(0 0 3px rgba(225,20,38,.45))}
+44%{filter:drop-shadow(0 0 4px #ff1f35) drop-shadow(0 0 11px rgba(225,20,38,.85))}
+63%{filter:drop-shadow(0 0 5px #ff1f35) drop-shadow(0 0 16px rgba(225,20,38,1))}
+71%{filter:drop-shadow(0 0 2px #ff1f35) drop-shadow(0 0 6px rgba(225,20,38,.55))}
+86%{filter:drop-shadow(0 0 4px #ff1f35) drop-shadow(0 0 10px rgba(225,20,38,.8))}}
+@media(prefers-reduced-motion:reduce){h1 span{animation:none;filter:drop-shadow(0 0 4px #ff1f35)}}
+</style>
+<h1><span>Relic Hunter</span></h1>
+<div id="remind"></div>
+<div class="arch">
+<div class="chips" id="type"></div>
+<input type="text" id="name" placeholder="Name der Band" aria-label="Name">
+</div>
+<h2>Suchsprache</h2><div class="chips" id="lang"></div>
+<h2>Was suchst du?</h2><div class="chips" id="mode"></div>
+<h2>Cluster</h2><div class="chips" id="clusters"></div>
+<div class="row"><input type="text" id="new" placeholder="Neuer Cluster" aria-label="Neuer Cluster"><button id="add">Hinzufügen</button><button id="i" aria-label="Was ist ein guter Cluster?" aria-expanded="false">ℹ️</button></div>
+<div id="info" hidden><p><b>Ein guter Cluster</b> ist eine Art von Ding oder Anlass, die es bei vielen Namen geben kann. Nimm Wörter, die Verkäufer und Sammler selbst schreiben.</p><p>Gut: Aufnäher, Festival, Adventskalender, Werbefigur</p><p>Zu breit: Merch, Sachen, selten<br>Zu speziell: „Carolus Rex Shirt XL“ (gehört ins Feld „Nur das“)<br>Zu lang: ganze Sätze</p><p>Ein bis drei Wörter. Bringt es auf Deutsch wenig, probier Englisch.</p></div>
+<h2>Feinschliff</h2>
+<input type="text" id="only" placeholder="Nur das (optional)" aria-label="Nur das">
+<input type="text" id="not" placeholder="Ohne das, mit Komma trennen" aria-label="Ohne das">
+<button class="go" id="go">Suchen</button>
+<button id="reset" style="width:100%;margin-top:.6rem">Zurücksetzen</button>
+<div class="links" id="out" aria-live="polite"></div>
+<h2>Fund jagen</h2>
+<input type="text" id="find" placeholder="Name des Fundstücks einfügen" aria-label="Fundstück">
+<div class="links" id="hunt"></div>
+<h2 style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">Suche bewerten <button id="open" aria-haspopup="dialog">Fundbuch öffnen</button></h2>
+<div id="cur"></div><dialog id="dlg" aria-label="Fundbuch">
+<div class="top"><b>Fundbuch</b><button id="close" aria-label="Schließen">✖️</button></div>
+<input type="text" id="q" placeholder="Im Fundbuch suchen" aria-label="Im Fundbuch suchen">
+<div class="tools"><select id="sort" aria-label="Sortieren"><option value="new">Neueste zuerst</option><option value="old">Älteste zuerst</option><option value="az">Name A–Z</option><option value="best">Beste zuerst</option></select>
+<select id="fr" aria-label="Bewertung filtern"><option value="">Alle Bewertungen</option><option>😍</option><option>👍</option><option>😐</option><option>👎</option><option>🤦🏻‍♂️</option><option value="none">Ohne Bewertung</option></select>
+<select id="ft" aria-label="Band oder Firma"><option value="">Band und Firma</option><option value="band">Nur Band</option><option value="firma">Nur Firma</option></select>
+<button id="pins" aria-pressed="false">📌 Angepinnte</button></div>
+<small id="count"></small><div id="book"></div></dialog>
+<h2>Sicherung</h2>
+<button id="exp">Als Datei sichern</button> <button id="imp">Aus Datei einspielen</button>
+<input type="file" id="file" accept=".json,application/json" hidden><p><small id="msg" aria-live="polite"></small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),enc=encodeURIComponent;
+const BASE={band:{"Kleidung":"shirt","Sammlerstücke":"collectible","Spiele":"game","Tour":"tour merch","Kooperationen":"collaboration","Sondereditionen":"limited edition","Aufnäher":"patch","Pins & Buttons":"pin badge","Poster":"poster","Flaggen":"flag","Tassen & Krüge":"mug","Tourbücher":"tour program","Tickets & Pässe":"ticket stub","Signiertes":"signed","Promo-Material":"promo only","Fanclub":"fan club","Festival":"festival","Konvolute":"Konvolut","Sammlungsauflösung":"Sammlungsauflösung"},
+firma:{"Werbefiguren":"Werbefigur","Werbegeschenke":"Werbegeschenk","Reklameschilder":"Reklameschild","Jubiläen":"Jubiläum","Sammelaktionen":"Sammelaktion","Emailleschilder":"Emailleschild","Blechdosen":"Blechdose","Gläser & Tassen":"Werbeglas","Feuerzeuge":"Feuerzeug","Schlüsselanhänger":"Schlüsselanhänger","Modellautos":"Werbemodell Modellauto","Aufsteller":"Werbeaufsteller","Werbeuhren":"Werbeuhr","Zugaben":"Werbefigur Beilage","Alte Anzeigen":"Werbeanzeige vintage","Mitarbeitergeschenke":"Mitarbeitergeschenk","Konvolute":"Konvolut","Dachbodenfunde":"Dachbodenfund"}};
+const T={"Kleidung":["T-Shirt","shirt"],"Sammlerstücke":["Sammlerstück","collectible"],"Spiele":["Spiel","game"],"Tour":["Tour Merch","tour merch"],"Kooperationen":["Kooperation","collaboration"],"Sondereditionen":["limitierte Edition","limited edition"],"Aufnäher":["Aufnäher","patch"],"Pins & Buttons":["Anstecker","pin badge"],"Poster":["Poster","poster"],"Flaggen":["Fahne","flag"],"Tassen & Krüge":["Tasse","mug"],"Tourbücher":["Tourbuch","tour program"],"Tickets & Pässe":["Konzertticket","ticket stub"],"Signiertes":["signiert","signed"],"Promo-Material":["Promo","promo only"],"Fanclub":["Fanclub","fan club"],"Festival":["Festival","festival"],"Konvolute":["Konvolut","job lot"],"Sammlungsauflösung":["Sammlungsauflösung","collection sale"],"Werbefiguren":["Werbefigur","advertising figure"],"Werbegeschenke":["Werbegeschenk","promotional gift"],"Reklameschilder":["Reklameschild","advertising sign"],"Jubiläen":["Jubiläum","anniversary"],"Sammelaktionen":["Sammelaktion","collect promotion"],"Emailleschilder":["Emailleschild","enamel sign"],"Blechdosen":["Blechdose","tin"],"Gläser & Tassen":["Werbeglas","promo glass"],"Feuerzeuge":["Feuerzeug","lighter"],"Schlüsselanhänger":["Schlüsselanhänger","keyring"],"Modellautos":["Werbemodell Modellauto","advertising model car"],"Aufsteller":["Werbeaufsteller","display stand"],"Werbeuhren":["Werbeuhr","advertising clock"],"Zugaben":["Werbefigur Beilage","premium toy"],"Alte Anzeigen":["Werbeanzeige alt","vintage ad"],"Mitarbeitergeschenke":["Mitarbeitergeschenk","employee gift"],"Dachbodenfunde":["Dachbodenfund","attic find"]};
+let S={lang:"de",type:"band",own:{band:[],firma:[]},names:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("mf")||"{}"))}catch(e){}
+let sel=new Set(),mode=new Set(["Merch"]);
+const save=()=>{const n=$("name").value.trim().toLowerCase();if(n)S.names[S.type+":"+n]={sel:[...sel],not:$("not").value};try{localStorage.setItem("mf",JSON.stringify(S))}catch(e){}};
+function chip(box,text,on,change,type="checkbox"){const l=document.createElement("label"),i=document.createElement("input");l.className="c";i.type=type;i.name=box.id;i.checked=on;i.onchange=()=>change(i.checked);l.append(i,text);box.append(l);return l}
+function draw(){
+ $("lang").textContent=$("type").textContent=$("mode").textContent=$("clusters").textContent="";
+ [["band","Band"],["firma","Firma"]].forEach(([k,t])=>chip($("type"),t,S.type==k,()=>{S.type=k;sel.clear();$("not").value="";$("out").textContent="";$("name").placeholder="Name der "+t;load();save()},"radio"));
+ [["de","Deutsch"],["en","Englisch"]].forEach(([k,t])=>chip($("lang"),t,S.lang==k,()=>{S.lang=k;$("out").textContent="";save()},"radio"));
+ ["Merch","Anlässe"].forEach(m=>chip($("mode"),m,mode.has(m),v=>v?mode.add(m):mode.delete(m)));
+ [...new Set([...Object.keys(BASE[S.type]),...S.own[S.type]])].forEach(c=>{
+  const l=chip($("clusters"),c,sel.has(c),v=>{v?sel.add(c):sel.delete(c);save()});
+  if(S.own[S.type].includes(c)){const b=document.createElement("button");b.className="x";b.textContent="✕";b.setAttribute("aria-label",c+" löschen");b.onclick=()=>{if(b.textContent=="✕"){b.textContent="löschen?";return}S.own[S.type]=S.own[S.type].filter(x=>x!=c);sel.delete(c);save();draw()};l.after(b)}
+ });
+}
+function load(){const d=S.names[S.type+":"+$("name").value.trim().toLowerCase()];if(d){sel=new Set(d.sel);$("not").value=d.not}draw()}
+function link(box,text,url){const a=document.createElement("a");a.textContent=text;a.href=url;a.target="_blank";a.rel="noopener";box.append(a)}
+$("name").onchange=load;$("not").onchange=save;
+$("add").onclick=()=>{const v=$("new").value.trim();if(!v)return;if(!BASE[S.type][v]&&!S.own[S.type].includes(v))S.own[S.type].push(v);sel.add(v);$("new").value="";save();draw()};
+$("i").onclick=()=>{$("info").hidden=!$("info").hidden;$("i").setAttribute("aria-expanded",!$("info").hidden)};
+$("go").onclick=()=>{
+ const o=$("out"),n=$("name").value.trim(),only=$("only").value.trim();o.textContent="";
+ if(!n){o.textContent="Gib oben erst einen Namen ein.";return}
+ if(!mode.size){o.textContent="Hake Merch oder Anlässe an.";return}
+ const not=$("not").value.split(",").map(s=>s.trim()).filter(Boolean).map(s=>/\s/.test(s)?`-"${s}"`:"-"+s).join(" ");
+ const list=sel.size?[...sel]:[""];
+ mode.forEach(m=>list.forEach(c=>{
+  const L=S.lang=="en"?1:0,term=c?(T[c]?T[c][L]:c):(m=="Merch"?"merch":"");
+  const extra=m=="Anlässe"?(S.type=="band"?["Ankündigung","announcement"]:["Aktion","promotion"])[L]:"";
+  const q=[`"${n}"`,term,only,extra,not].filter(Boolean).join(" ");
+  link(o,`${m}: ${c||"alles"}`,"https://www.google.com/search?"+(m=="Merch"?"udm=2&":"")+"q="+enc(q));
+ }));save();
+};
+$("find").oninput=()=>{const h=$("hunt"),q=enc($("find").value.trim());h.textContent="";if(!q)return;
+ link(h,"eBay","https://www.ebay.de/sch/i.html?_nkw="+q);
+ link(h,"eBay, verkauft","https://www.ebay.de/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw="+q);
+ link(h,"Kleinanzeigen","https://www.google.com/search?q="+enc("site:kleinanzeigen.de ")+q);
+ link(h,"Vinted","https://www.vinted.de/catalog?search_text="+q);
+ link(h,"Onlineshops","https://www.google.com/search?udm=28&q="+q)};
+$("reset").onclick=()=>{["name","new","only","not","find"].forEach(i=>$(i).value="");sel.clear();mode=new Set(["Merch"]);S.type="band";S.lang="de";$("name").placeholder="Name der Band";$("out").textContent=$("hunt").textContent="";$("info").hidden=true;$("i").setAttribute("aria-expanded",false);save();draw();scrollTo(0,0)};
+draw();
+</script><script>
+(()=>{
+const DAY=864e5,el=(t,x,f)=>{const e=document.createElement(t);e.textContent=x||"";if(f)e.onclick=f;return e};
+const fix=()=>{S.log=S.log||[];S.snooze=S.snooze||{}};
+const R=["😍","👍","😐","👎","🤦🏻‍♂️"],rate=x=>x.rate===1?"👍":x.rate===-1?"👎":x.rate||"";
+const title=x=>`${x.n} · ${x.label} (${x.lang=="en"?"EN":"DE"}, ${new Date(x.t).toLocaleDateString("de-DE")})`;
+const again=x=>{const d=el("div"),a=el("a","↻ Neu starten");d.className="links";if(String(x.url).startsWith("https://"))a.href=x.url;a.target="_blank";a.rel="noopener";a.onclick=()=>{x.t=Date.now();S.cur=x.url;save();setTimeout(()=>{show();remind()},100)};d.append(a);return d};
+const del=x=>{let sure=false;const b=el("button","✖️",()=>{if(!sure){sure=true;b.textContent="Wirklich löschen?";setTimeout(()=>{sure=false;b.textContent="✖️"},4000);return}S.log.splice(S.log.indexOf(x),1);save();show();remind()});b.setAttribute("aria-label","Löschen");return b};
+function show(){
+ fix();const c=$("cur");c.textContent="";
+ const x=S.log.find(y=>y.url===S.cur);
+ if(!x)c.append(el("small","Öffne eine Suche, dann kannst du sie hier bewerten."));
+ else{c.append(el("p",title(x)));R.forEach(r=>{const b=el("button",r,()=>{x.rate=rate(x)===r?"":r;save();show()});b.setAttribute("aria-pressed",rate(x)===r);if(rate(x)===r)b.style.borderColor="#ff5a64",b.style.boxShadow="var(--glow)";c.append(b," ")});c.append(pin(x)," ",del(x))}
+ list();
+}
+const pin=x=>{const b=el("button","📌",()=>{x.pin=!x.pin;save();show();remind()});b.setAttribute("aria-label","Anpinnen");b.setAttribute("aria-pressed",!!x.pin);if(x.pin)b.style.borderColor="#ff5a64",b.style.boxShadow="var(--glow)";return b};
+function list(){
+ fix();const book=$("book"),q=$("q").value.trim().toLowerCase(),fr=$("fr").value,ft=$("ft").value,po=$("pins").getAttribute("aria-pressed")=="true",o=$("sort").value,score=x=>{const i=R.indexOf(rate(x));return i<0?9:i};
+ book.textContent="";
+ const hits=S.log.filter(x=>(!q||(title(x)+" "+x.url+" "+decodeURIComponent(String(x.url).replace(/\+/g," ").replace(/%(?![0-9A-Fa-f]{2})/g,""))).toLowerCase().includes(q))&&(!fr||(fr=="none"?!rate(x):rate(x)===fr))&&(!ft||x.type===ft)&&(!po||x.pin))
+  .sort((a,b)=>o=="old"?a.t-b.t:o=="az"?a.n.localeCompare(b.n,"de")||b.t-a.t:o=="best"?score(a)-score(b)||b.t-a.t:b.t-a.t);
+ $("count").textContent=`${hits.length} von ${S.log.length} Suchen`;
+ if(!hits.length)book.append(el("small","Nichts gefunden."));
+ hits.forEach(x=>{const d=el("div");d.style.cssText="border-top:1px solid var(--line);margin-top:.6rem;padding:.5rem 0";d.append(el("div",title(x)+" "+rate(x)),again(x),pin(x)," ",del(x));book.append(d)});
+}
+function remind(){
+ fix();const r=$("remind"),last={};r.textContent="";
+ S.log.filter(x=>x.pin).forEach(x=>{last[x.url]=x});
+ const due=Object.entries(last).filter(([k,x])=>Date.now()-x.t>=10*DAY&&!(S.snooze[k]>Date.now())).sort((a,b)=>a[1].t-b[1].t)[0];
+ if(!due)return;const[k,x]=due;
+ r.append(el("p",`📌 ${x.n} · ${x.label}: zuletzt vor ${Math.floor((Date.now()-x.t)/DAY)} Tagen.`),
+  again(x),
+  el("button","Später",()=>{S.snooze[k]=Date.now()+3*DAY;save();remind()}));
+}
+$("out").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;fix();
+ const old=S.log.find(x=>x.url==a.href),x=old||{url:a.href,n:$("name").value.trim(),type:S.type,lang:S.lang,label:a.textContent};
+ x.t=Date.now();if(!old)S.log.unshift(x);
+ S.cur=x.url;let free=0;S.log=S.log.slice().sort((a,b)=>b.t-a.t).filter(y=>y.pin||++free<=500);save();show();remind()});
+$("open").onclick=()=>{list();$("dlg").showModal()};
+$("close").onclick=()=>$("dlg").close();
+["q","sort","fr","ft"].forEach(i=>$(i).oninput=list);
+$("pins").onclick=()=>{$("pins").setAttribute("aria-pressed",$("pins").getAttribute("aria-pressed")!="true");list()};
+let dl=null;if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>dl=d);
+const msg=t=>$("msg").textContent=t;
+$("exp").onclick=async()=>{save();const data=new Blob([JSON.stringify(S)],{type:"application/json"}),filename="merch-finder-sicherung-"+new Date().toISOString().slice(0,10)+".json";
+ try{if(dl)await dl.save({filename,data});else{const a=el("a");a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove()}msg("Sicherungsdatei: "+filename)}catch(e){msg("Die Datei wurde nicht gespeichert.")}};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.own||!Array.isArray(d.own.band)||!Array.isArray(d.own.firma)||!d.names)throw 0;
+ Object.assign(S,d);try{localStorage.setItem("mf",JSON.stringify(S))}catch(e){}sel.clear();draw();show();remind();msg("Sicherung eingespielt.")}catch(e){msg("Das ist keine gültige Sicherung.")}$("file").value=""};
+show();remind();
+})();
+</script>
+</body></html>
