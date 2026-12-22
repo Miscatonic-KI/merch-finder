@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merch-Finder</title>
+<meta name="claude:search" content="Merch-Finder baut aus dem Namen einer Band oder Firma passende Suchen nach Merch und Anlässen. Man hakt Cluster an, schließt Begriffe aus und öffnet die Treffer bei Google oder auf Marktplätzen. Dunkler, dezent gotischer Stil.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0c0e;--card:rgba(32,32,36,.6);--text:#e6e6e8;--dim:#a2a2a8;--line:#a9a9b0;--acc:#b3121f;--glow:0 0 12px rgba(225,20,38,.55);--glass:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 48%,rgba(0,0,0,.25));box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.45 "EB Garamond",Georgia,serif}
+main{max-width:32rem;margin:auto;padding:1.2rem 1rem 3rem}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:600}
+h1{text-align:center;margin:.3rem 0 1.2rem;font-size:1.9rem}
+h1:after{content:"";display:block;width:9rem;height:9px;margin:.5rem auto 0;border-top:1px solid var(--line);background:radial-gradient(circle at 50% 0,var(--acc) 6px,transparent 7px)}
+h2{font-size:1.05rem;margin:1.4rem 0 .5rem}
+.arch{border:1px solid var(--line);border-radius:9rem 9rem 4px 4px;padding:2.2rem 1rem 1rem;background:var(--card);text-align:center}
+input[type=text]{width:100%;font:inherit;padding:.55rem .7rem;margin-top:.5rem;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-start}
+.arch .chips{justify-content:center}
+label.c{border:1px solid var(--line);border-radius:3px;padding:.3rem .7rem;cursor:pointer}
+label.c input{position:absolute;opacity:0}
+label.c:has(:checked){background:var(--acc);border-color:var(--acc);color:#fff}
+label.c:focus-within,a:focus-visible,button:focus-visible{outline:2px solid var(--text)}
+button{font:inherit;cursor:pointer;background:none;color:var(--text);border:1px solid var(--line);border-radius:3px;padding:.35rem .7rem}
+button.go{width:100%;margin-top:1.2rem;background:var(--acc);color:#fff;font-family:Cinzel,serif;padding:.7rem}
+.x{border:0;color:var(--dim);padding:.2rem .4rem}
+.row{display:flex;gap:.4rem;align-items:flex-end}.row button{white-space:nowrap}
+#info{font-size:1rem;border-left:2px solid var(--acc);padding-left:.8rem;color:var(--dim)}
+.links a{display:block;margin:.4rem 0;padding:.55rem .8rem;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--text);text-decoration:none}
+small{color:var(--dim)}
+body{background:var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 28% at 15% 12%,rgba(130,130,140,.28),transparent 70%),radial-gradient(ellipse 55% 22% at 90% 30%,rgba(105,105,115,.3),transparent 70%),radial-gradient(ellipse 80% 30% at 35% 55%,rgba(85,85,95,.3),transparent 70%),radial-gradient(ellipse 60% 24% at 85% 78%,rgba(120,120,128,.22),transparent 70%),radial-gradient(ellipse 75% 26% at 10% 95%,rgba(95,95,105,.28),transparent 70%),radial-gradient(ellipse 40% 16% at 60% 8%,rgba(75,75,82,.35),transparent 70%),var(--bg)}
+h1{text-shadow:0 0 16px rgba(225,20,38,.75)}
+.arch{box-shadow:var(--glow),inset 0 0 24px rgba(225,20,38,.15)}
+button,label.c,.links a,button.go{background:var(--glass),rgba(60,60,66,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 8px rgba(0,0,0,.5)}
+label.c:has(:checked),button.go{background:var(--glass),rgba(179,18,31,.7);border-color:#ff5a64;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),var(--glow)}
+button:active,.links a:active,input[type=text]:focus{box-shadow:var(--glow)}
+.x{border:0;box-shadow:none;background:none}
+</style></head><body><main>
+<h1>Merch-Finder</h1>
+<div class="arch">
+<div class="chips" id="type"></div>
+<input type="text" id="name" placeholder="Name der Band" aria-label="Name">
+</div>
+<h2>Suchsprache</h2><div class="chips" id="lang"></div>
+<h2>Was suchst du?</h2><div class="chips" id="mode"></div>
+<h2>Cluster</h2><div class="chips" id="clusters"></div>
+<div class="row"><input type="text" id="new" placeholder="Neuer Cluster" aria-label="Neuer Cluster"><button id="add">Hinzufügen</button><button id="i" aria-label="Was ist ein guter Cluster?" aria-expanded="false">ℹ️</button></div>
+<div id="info" hidden><p><b>Ein guter Cluster</b> ist eine Art von Ding oder Anlass, die es bei vielen Namen geben kann. Nimm Wörter, die Verkäufer und Sammler selbst schreiben.</p><p>Gut: Aufnäher, Festival, Adventskalender, Werbefigur</p><p>Zu breit: Merch, Sachen, selten<br>Zu speziell: „Carolus Rex Shirt XL“ (gehört ins Feld „Nur das“)<br>Zu lang: ganze Sätze</p><p>Ein bis drei Wörter. Bringt es auf Deutsch wenig, probier Englisch.</p></div>
+<h2>Feinschliff</h2>
+<input type="text" id="only" placeholder="Nur das (optional)" aria-label="Nur das">
+<input type="text" id="not" placeholder="Ohne das, mit Komma trennen" aria-label="Ohne das">
+<button class="go" id="go">Suchen</button>
+<button id="reset" style="width:100%;margin-top:.6rem">Zurücksetzen</button>
+<div class="links" id="out" aria-live="polite"></div>
+<h2>Fund jagen</h2>
+<input type="text" id="find" placeholder="Name des Fundstücks einfügen" aria-label="Fundstück">
+<div class="links" id="hunt"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),enc=encodeURIComponent;
+const BASE={band:{"Kleidung":"shirt","Sammlerstücke":"collectible","Spiele":"game","Tour":"tour merch","Kooperationen":"collaboration","Sondereditionen":"limited edition","Aufnäher":"patch","Pins & Buttons":"pin badge","Poster":"poster","Flaggen":"flag","Tassen & Krüge":"mug","Tourbücher":"tour program","Tickets & Pässe":"ticket stub","Signiertes":"signed","Promo-Material":"promo only","Fanclub":"fan club","Festival":"festival","Konvolute":"Konvolut","Sammlungsauflösung":"Sammlungsauflösung"},
+firma:{"Werbefiguren":"Werbefigur","Werbegeschenke":"Werbegeschenk","Reklameschilder":"Reklameschild","Jubiläen":"Jubiläum","Sammelaktionen":"Sammelaktion","Emailleschilder":"Emailleschild","Blechdosen":"Blechdose","Gläser & Tassen":"Werbeglas","Feuerzeuge":"Feuerzeug","Schlüsselanhänger":"Schlüsselanhänger","Modellautos":"Werbemodell Modellauto","Aufsteller":"Werbeaufsteller","Werbeuhren":"Werbeuhr","Zugaben":"Werbefigur Beilage","Alte Anzeigen":"Werbeanzeige vintage","Mitarbeitergeschenke":"Mitarbeitergeschenk","Konvolute":"Konvolut","Dachbodenfunde":"Dachbodenfund"}};
+const T={"Kleidung":["T-Shirt","shirt"],"Sammlerstücke":["Sammlerstück","collectible"],"Spiele":["Spiel","game"],"Tour":["Tour Merch","tour merch"],"Kooperationen":["Kooperation","collaboration"],"Sondereditionen":["limitierte Edition","limited edition"],"Aufnäher":["Aufnäher","patch"],"Pins & Buttons":["Anstecker","pin badge"],"Poster":["Poster","poster"],"Flaggen":["Fahne","flag"],"Tassen & Krüge":["Tasse","mug"],"Tourbücher":["Tourbuch","tour program"],"Tickets & Pässe":["Konzertticket","ticket stub"],"Signiertes":["signiert","signed"],"Promo-Material":["Promo","promo only"],"Fanclub":["Fanclub","fan club"],"Festival":["Festival","festival"],"Konvolute":["Konvolut","job lot"],"Sammlungsauflösung":["Sammlungsauflösung","collection sale"],"Werbefiguren":["Werbefigur","advertising figure"],"Werbegeschenke":["Werbegeschenk","promotional gift"],"Reklameschilder":["Reklameschild","advertising sign"],"Jubiläen":["Jubiläum","anniversary"],"Sammelaktionen":["Sammelaktion","collect promotion"],"Emailleschilder":["Emailleschild","enamel sign"],"Blechdosen":["Blechdose","tin"],"Gläser & Tassen":["Werbeglas","promo glass"],"Feuerzeuge":["Feuerzeug","lighter"],"Schlüsselanhänger":["Schlüsselanhänger","keyring"],"Modellautos":["Werbemodell Modellauto","advertising model car"],"Aufsteller":["Werbeaufsteller","display stand"],"Werbeuhren":["Werbeuhr","advertising clock"],"Zugaben":["Werbefigur Beilage","premium toy"],"Alte Anzeigen":["Werbeanzeige alt","vintage ad"],"Mitarbeitergeschenke":["Mitarbeitergeschenk","employee gift"],"Dachbodenfunde":["Dachbodenfund","attic find"]};
+let S={lang:"de",type:"band",own:{band:[],firma:[]},names:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("mf")||"{}"))}catch(e){}
+let sel=new Set(),mode=new Set(["Merch"]);
+const save=()=>{const n=$("name").value.trim().toLowerCase();if(n)S.names[S.type+":"+n]={sel:[...sel],not:$("not").value};try{localStorage.setItem("mf",JSON.stringify(S))}catch(e){}};
+function chip(box,text,on,change,type="checkbox"){const l=document.createElement("label"),i=document.createElement("input");l.className="c";i.type=type;i.name=box.id;i.checked=on;i.onchange=()=>change(i.checked);l.append(i,text);box.append(l);return l}
+function draw(){
+ $("lang").textContent=$("type").textContent=$("mode").textContent=$("clusters").textContent="";
+ [["band","Band"],["firma","Firma"]].forEach(([k,t])=>chip($("type"),t,S.type==k,()=>{S.type=k;sel.clear();$("not").value="";$("out").textContent="";$("name").placeholder="Name der "+t;load();save()},"radio"));
+ [["de","Deutsch"],["en","Englisch"]].forEach(([k,t])=>chip($("lang"),t,S.lang==k,()=>{S.lang=k;$("out").textContent="";save()},"radio"));
+ ["Merch","Anlässe"].forEach(m=>chip($("mode"),m,mode.has(m),v=>v?mode.add(m):mode.delete(m)));
+ [...new Set([...Object.keys(BASE[S.type]),...S.own[S.type]])].forEach(c=>{
+  const l=chip($("clusters"),c,sel.has(c),v=>{v?sel.add(c):sel.delete(c);save()});
+  if(S.own[S.type].includes(c)){const b=document.createElement("button");b.className="x";b.textContent="✕";b.setAttribute("aria-label",c+" löschen");b.onclick=()=>{if(b.textContent=="✕"){b.textContent="löschen?";return}S.own[S.type]=S.own[S.type].filter(x=>x!=c);sel.delete(c);save();draw()};l.after(b)}
+ });
+}
+function load(){const d=S.names[S.type+":"+$("name").value.trim().toLowerCase()];if(d){sel=new Set(d.sel);$("not").value=d.not}draw()}
+function link(box,text,url){const a=document.createElement("a");a.textContent=text;a.href=url;a.target="_blank";a.rel="noopener";box.append(a)}
+$("name").onchange=load;$("not").onchange=save;
+$("add").onclick=()=>{const v=$("new").value.trim();if(!v)return;if(!BASE[S.type][v]&&!S.own[S.type].includes(v))S.own[S.type].push(v);sel.add(v);$("new").value="";save();draw()};
+$("i").onclick=()=>{$("info").hidden=!$("info").hidden;$("i").setAttribute("aria-expanded",!$("info").hidden)};
+$("go").onclick=()=>{
+ const o=$("out"),n=$("name").value.trim(),only=$("only").value.trim();o.textContent="";
+ if(!n){o.textContent="Gib oben erst einen Namen ein.";return}
+ if(!mode.size){o.textContent="Hake Merch oder Anlässe an.";return}
+ const not=$("not").value.split(",").map(s=>s.trim()).filter(Boolean).map(s=>/\s/.test(s)?`-"${s}"`:"-"+s).join(" ");
+ const list=sel.size?[...sel]:[""];
+ mode.forEach(m=>list.forEach(c=>{
+  const L=S.lang=="en"?1:0,term=c?(T[c]?T[c][L]:c):(m=="Merch"?"merch":"");
+  const extra=m=="Anlässe"?(S.type=="band"?["Ankündigung","announcement"]:["Aktion","promotion"])[L]:"";
+  const q=[`"${n}"`,term,only,extra,not].filter(Boolean).join(" ");
+  link(o,`${m}: ${c||"alles"}`,"https://www.google.com/search?"+(m=="Merch"?"udm=2&":"")+"q="+enc(q));
+ }));save();
+};
+$("find").oninput=()=>{const h=$("hunt"),q=enc($("find").value.trim());h.textContent="";if(!q)return;
+ link(h,"eBay","https://www.ebay.de/sch/i.html?_nkw="+q);
+ link(h,"eBay, verkauft","https://www.ebay.de/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw="+q);
+ link(h,"Kleinanzeigen","https://www.google.com/search?q="+enc("site:kleinanzeigen.de ")+q);
+ link(h,"Vinted","https://www.vinted.de/catalog?search_text="+q);
+ link(h,"Onlineshops","https://www.google.com/search?udm=28&q="+q)};
+$("reset").onclick=()=>{["name","new","only","not","find"].forEach(i=>$(i).value="");sel.clear();mode=new Set(["Merch"]);S.type="band";S.lang="de";$("name").placeholder="Name der Band";$("out").textContent=$("hunt").textContent="";$("info").hidden=true;$("i").setAttribute("aria-expanded",false);save();draw();scrollTo(0,0)};
+draw();
+</script></body></html>
